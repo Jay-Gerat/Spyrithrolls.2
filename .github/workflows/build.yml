@@ -1,45 +1,36 @@
 name: Build Windows EXE
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: windows-latest
     permissions:
       contents: write
-
     steps:
       - uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - name: Extract zip
         run: |
-          Expand-Archive -Path "BloxfruitRolls-build.zip" -DestinationPath "." -Force
-
+          Expand-Archive -Path "BloxfruitRolls-build-v2.zip" -DestinationPath "." -Force
       - name: Add repository to package.json
         run: |
           cd electron-app
           $pkg = Get-Content package.json | ConvertFrom-Json
           $pkg | Add-Member -NotePropertyName "repository" -NotePropertyValue @{type="git";url="https://github.com/Jay-Gerat/Spyrithrolls.git"} -Force
           $pkg | ConvertTo-Json -Depth 10 | Set-Content package.json
-
       - name: Install dependencies
         run: |
           cd electron-app
           npm install
-
       - name: Build EXE
         run: |
           cd electron-app
           npx electron-builder --win --x64 --publish never
-
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
